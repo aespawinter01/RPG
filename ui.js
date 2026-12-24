@@ -50,7 +50,7 @@ function prep(){const K=E.CLASSES[run.cls],e=E.ENEMIES[0];app.innerHTML=`<div cl
 function battle(){
  cur=run.b.tg;
  const e=E.ENEMIES[run.floor],K=E.CLASSES[run.cls];
- app.innerHTML=`<div class="wrap">${topbar()}<div class="fight"><div><div class="scene">${scene(run.floor,run.b.foes,cur)}
+ app.innerHTML=`<div class="wrap inb">${topbar()}<div class="fight"><div><div class="scene">${scene(run.floor,run.b.foes,cur)}
  <div class="bar l"><div id="ht"></div><i><s id="hg"></s><u id="hb"></u></i><span id="bk"></span></div><div class="bar r"><div id="et"></div><i><s id="eg"></s><u id="eb"></u></i><span id="in"></span></div><div class="wv" id="wv"></div><div id="fx"></div></div>
  <div class="news" id="news" aria-live="polite"></div></div>
  <div><div class="tabs">${[0,1,2].map(i=>`<button data-a="tab" data-i="${i}" id="t${i}"></button>`).join('')}</div>
@@ -75,8 +75,10 @@ function hud(){const b=run.b,w=(a,b)=>Math.max(0,a/b*100)+'%';
  $('#bk').textContent=`방어도 ${b.block}, 회피 ${E.dodge(run)}%`;const cf=b.foes[b.tg];$('#in').textContent=n?`다음 턴 공격 ${n}`:`${cf.cd}턴 뒤 공격 ${E.atk(run,cf)}`;$('#in').className=n?'warn':'';$('#gold').textContent=fmt(run.gold)}
 function coach(){const b=run.b,q=b.st.map(s=>s.halt?{}:E.quote(run,s));if(run.floor||meta.bank>1500)return'';
  if(b.turn===0)return`보유를 눌러 ${SK(0)} 가격이 오르길 기다려 보세요.`;if(q[0].crit)return'떡상 구간! 지금 매도하면 크게 때립니다.';if(b.block<E.soon(run))return`적이 곧 때립니다. ${josa(SK(1),'을','를')} 팔면 막을 수 있어요.`;return''}
+const wide=matchMedia('(min-width:960px)');
 function news(){const b=run.b,e=E.mkt(run),r=b.rumor,sl=e.slam&&b.slam<=2?`<p class="alert">${b.slam===1?'다음 턴':'2턴 뒤'} ${e.slamAll?'드래곤 불길, 전 종목 25% 폭락!':`고래가 ${SK(b.slamAt)} 물량을 던집니다!`}</p>`:'',co=coach();
- $('#news').innerHTML=sl+(r?`<p class="tag"><span class="n">${SK(r.s)} 이야기</span> ${r.in===1?'다음 턴':r.in+'턴 뒤'}</p>${story(r,'b')}`:'<p>거리가 조용합니다. 아직 들리는 소문이 없어요.</p>')+(logs.length?`<p class="log">${logs.join(' ')}</p>`:'')+(co?`<p class="log">${co}</p>`:'')}
+ const at=r&&(r.in===1?'다음 턴':r.in+'턴 뒤'),sub=logs.length?logs.join(' '):co||(r?`${E.T.speakers[r.sp].n}, 적중률 ${r.base}%`:'');
+ $('#news').innerHTML=sl+(r||sub?`<details data-k="bn" ${wide.matches||opened.has('bn')?'open':''}><summary><span class="tag">${r?`<span class="n">${SK(r.s)}, ${at}</span> ${r.head||short(r)}`:'아직 들리는 소문이 없어요'}</span><span class="sub">${sub}</span></summary><div class="nb">${r?story(r,'b'):''}${logs.length?`<p class="log">${logs.join(' ')}</p>`:''}${co?`<p class="log">${co}</p>`:''}</div></details>`:'<p>아직 들리는 소문이 없어요.</p>')}
 function paint(){
  const b=run.b,K=E.CLASSES[run.cls];hud();dress();news();
  b.st.forEach((s,i)=>{const t=$('#t'+i),l=s.h[s.h.length-1],ch=l.c/l.o-1,k=E.risk(run,s),q=s.halt?null:E.quote(run,s);t.setAttribute('aria-pressed',i===sel);t.classList.toggle('hotb',!!q?.crit);t.classList.toggle('dead',!!s.halt);
@@ -131,7 +133,7 @@ async function strike(big,n=1,T=run.b.tg){ // 직업별 공격 모션. big: 0~1
  else{anim('#hero','lunge');await wait(120);const k=id==='rogue'?2+n:1;for(let i=0;i<k;i++)FX.slash(m.x,m.y,i%2?2.2:-.4+i*.3,sz,id==='berserk'?'#ff5a52':'#ffe98f',id==='berserk'?24:14,-i*.06);if(id==='berserk')FX.ring(m.x,m.y+40,'#ff5a52',120+big*60,16)}
  thud(.16+big*.25,.14+big*.16);anim('#fb'+T,'hit');FX.burst(m.x,m.y,{n:10+big*24,v:260+big*260});shake(4+big*12);if(big>.45)FX.flash('#fff',.25+big*.25,.2)}
 async function doAct(k){
- if(busy||!run||run.phase!=='battle'||!E.can(run,k,sel))return;busy=true;
+ if(busy||!run||run.phase!=='battle'||!E.can(run,k,sel))return;busy=true;opened.delete('bn');
  const was=run.b.st.map(s=>!s.halt&&E.quote(run,s).crit),tg=run.b.tg,ev=E.act(run,k,sel);keep();
  for(const n of['#sell','#hold','#water','#skill'])$(n).disabled=true;
  const of=t=>ev.filter(x=>x.t===t),s=of('sell')[0],mv=of('move'),hits=w=>ev.filter(x=>x.t==='dmg'&&x.who===w);logs=[];
@@ -206,7 +208,7 @@ const Tut={on:null,i:0,box:null,
    {q:'.tabs',h:'내 종목 3개',t:`<b>${w}</b>: 팔면 적을 때려요.<br><b>${SK(1)}</b>: 팔면 방어도가 생겨 공격을 막아요.<br><b>${SK(2)}</b>: 팔면 때리면서 체력도 회복해요.<br>눌러서 종목을 고릅니다.`},
    {q:'#cv',h:'차트 읽기',t:'<b>빨간 막대는 오른 것, 파란 막대는 내린 것</b>이에요. 점선은 내가 산 평균 가격이고, 맨 위 노란 구간이 <b>떡상 구간</b>입니다. 여기서 팔면 훨씬 세게 때려요.'},
    {q:'#info',h:'폭락 위험',t:'이번 턴에 값이 확 떨어질 <b>실제 확률</b>이에요. 비싸질수록 커지니까 욕심을 언제 멈출지가 핵심입니다. 25 밑으로 떨어지면 <b>상장폐지</b>(거래 중단)로 2턴 동안 못 써요.'},
-   {q:'#news',h:'소문 추리',t:'거리에서 들은 이야기예요. 읽고 <b>값이 오를지 내릴지 스스로 추리</b>해 보세요. 가끔은 헛소문이라 반대로 움직이기도 합니다. 골드를 내면 다른 사람에게도 물어볼 수 있어요.'},
+   {q:'#news',h:'소문 추리',t:'거리에서 들은 이야기예요. <b>제목을 누르면</b> 전체가 펼쳐집니다. 읽고 <b>값이 오를지 내릴지 스스로 추리</b>해 보세요. 가끔은 헛소문이라 반대로 움직이기도 합니다. 골드를 내면 다른 사람에게도 물어볼 수 있어요.'},
    {q:'#water',h:'물타기 버튼',t:'골드를 내고 주식을 1주 더 사요. 1주마다 위력이 커지고, <b>팔아도 이번 층이 끝날 때까지 남아 있어요</b>. 값이 쌀 때 사면 싸게 살 수 있습니다.'},
    {q:'#skill',h:`기술 버튼: ${K.a}`,t:`${K.n}만의 기술이에요. ${gl(K.ad)}. 턴을 쓰지 않고, 쓰고 나면 ${K.cd}턴 기다려야 합니다.`},
    {q:'#hold',do:'hold',h:'직접 해봐요: 보유',t:`보유는 팔지 않고 한 턴 기다리는 버튼이에요. 연속으로 누르면 <b>욕심</b>이 쌓여 폭락 위험이 커지고, 팔면 사라집니다. <b>보유를 눌러</b> ${josa(w,'이','가')} 오르기를 기다려 봅시다.`},
@@ -259,6 +261,7 @@ function end(){const d=run.phase==='dead',cl=run.phase==='clear',un=E.CLASSES.fi
  count('#pay',run.payout,900);if(!d)FX.rain(cl?240:90)}
 function view(top=true){Tut.close();if(!run)title();else if(run.phase==='prep')prep();else if(run.phase==='battle')battle();else if(run.phase==='relic')relic();else if(run.phase==='camp')camp();else end();if(top)scrollTo(0,0);if(run?.phase==='prep'&&!meta.tut?.p)setTimeout(()=>Tut.go('p'),300);if(run?.phase==='relic'&&!meta.tut?.r)setTimeout(()=>Tut.go('r'),500);if(run?.phase==='camp'&&!meta.tut?.c)setTimeout(()=>Tut.go('c'),300)}
 document.addEventListener('click',ev=>{
+ if(opened.has('bn')&&!wide.matches&&!ev.target.closest('#news summary,[data-a=ask]')){opened.delete('bn');$('#news details')?.removeAttribute('open')}
  const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;wake();const a=b.dataset.a,i=+b.dataset.i;
  if(a==='help')return $('#help').showModal();
  if(a==='mute'){meta.mute=!meta.mute;b.textContent=meta.mute?'소리 켜기':'소리 끄기';return keep()}

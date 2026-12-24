@@ -180,3 +180,23 @@ summary:focus-visible{outline:3px solid var(--dn);outline-offset:2px;border-radi
 @media(max-width:620px){.prep{grid-template-columns:92px minmax(0,1fr);gap:12px}.prep svg{width:92px}.abs{grid-template-columns:minmax(0,1fr);gap:9px}.abs article{padding:10px 14px;gap:5px}.abs article p br{display:none}.abs .han{font-size:22px}}
 .grd{font-style:normal;font-weight:700;color:#fff;background:#c4581a;border-radius:6px;padding:1px 7px}.hotgreed:not(:disabled){animation:hg .7s infinite alternate}@keyframes hg{to{box-shadow:inset 0 2px 0 #fff2,0 4px 0 #14050a,0 0 0 4px #ff6b2a}}@media(prefers-reduced-motion:reduce){.hotgreed{animation:none!important}}
 .stl{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;margin-top:2px}.stl span{background:var(--deep);border:1px solid #8a3352;border-radius:8px;padding:3px 10px}.stl em{font-style:normal;font-weight:700;color:#a4ee8f}
+/* 전투를 한 화면에 */
+.news{position:relative}.news summary{display:block}.news .sub{display:none}.news .tag{display:block;margin:0 0 6px}.nb{padding-bottom:2px}
+@media(max-width:959px){
+.inb{--s:clamp(124px,23vh,210px);--s:clamp(124px,23dvh,210px);padding-bottom:12px}
+.inb .top{flex-wrap:nowrap;padding:5px 0;white-space:nowrap}.inb .top button{min-height:40px}
+.inb .fight,.inb .fight>div{gap:7px}.inb .scene{height:var(--s)}
+.inb .news{padding:0;border-radius:10px}.inb .news summary{padding:6px 32px 6px 12px}.inb .news summary::after{right:13px}.inb .news>p{padding:8px 12px}
+.inb .news .tag{margin:0;font-size:15px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inb .news .sub{display:block;font-size:13px;line-height:18px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sub b{color:inherit}
+.inb .nb{position:absolute;z-index:20;left:-1px;right:-1px;top:100%;background:var(--deep);border:1px solid #8a3352;border-radius:0 0 12px 12px;padding:10px 12px 12px;box-shadow:0 12px 24px #000a}
+.inb .news .alert{margin:0;border-radius:8px 8px 0 0;padding:2px 12px;font-size:14px}
+.inb .tabs button{padding:5px 9px;line-height:1.22}
+.inb .desk{padding:5px 9px 6px;margin-top:-7px}.inb .desk canvas{height:clamp(84px,calc(100vh - var(--s) - 322px),240px);height:clamp(84px,calc(100dvh - var(--s) - 322px),240px)}
+.inb .info{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:13px;gap:2px 10px;padding:1px 2px 2px}.inb .info b{font-size:15px}
+.inb .acts{padding:3px 0 4px}.inb .acts button{min-height:56px;line-height:1.18}}
+@media(max-width:959px) and (orientation:landscape) and (max-height:520px){.inb .fight{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inb{--s:calc(100dvh - 128px)}.inb .desk canvas{height:calc(100dvh - 224px)}.fit{transform:scale(.8)}}
+@media(max-width:380px){.inb .lvn,.inb .top h2+span{display:none}.inb .info span:last-child{display:none}}
+@media(max-width:559px){.inb .fit{transform:scale(.88)}.inb .bar{top:6px}.inb .bar i{height:13px}.inb .bar span{font-size:12px;padding:0 7px}.inb .wv{top:44px}}
+@media(max-width:559px) and (max-height:760px){.inb .fit{transform:scale(.72)}.inb .wv svg{display:none}}
+@media(max-width:959px) and (orientation:landscape) and (max-height:520px){.inb{--s:calc(100dvh - 180px)}.inb .fit{transform:scale(.72)}.inb .tabs button>svg,.inb .info span:last-child{display:none}.inb .acts .han{font-size:16px}}
