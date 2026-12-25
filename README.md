@@ -14,7 +14,9 @@
 | `style.css` | 화면 모양 |
 | `engine.js` | 게임 규칙: 직업, 몬스터, 증강, 난이도 숫자 |
 | `stories.js` | 소문 이야기 |
-| `art.js` | 캐릭터, 몬스터, 배경 그림(SVG) |
+| `sprites.js` | 도트 그림 데이터. `tools/make-sprites.js`가 만든다 |
+| `art.js` | 도트 그림을 화면에 놓는 코드 |
+| `tools/` | 도트의 원본 그림과 변환 도구 |
 | `fx.js` | 타격, 금화 같은 입자 효과 |
 | `ui.js` | 화면, 조작, 소리, 튜토리얼 |
 

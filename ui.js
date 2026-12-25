@@ -22,9 +22,8 @@ function wake(){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resum
 // 시작 화면
 const statBars=(st,on)=>E.STAT.map((n,i)=>`<span class="st"><em>${n}</em><i><u style="width:${st[i]*10}%"></u></i><b>${st[i]}</b></span>`).join('');
 function title(){
- const bars=[[150,60,1],[128,44,0],[176,50,1],[160,70,0],[214,78,1],[250,60,1],[236,46,0],[300,90,1]];
  if(meta.bank<E.CLASSES[meta.cls].cost)meta.cls=0;meta.lv=Math.min(meta.lv,meta.top);const c=meta.cls,K=E.CLASSES[c];
- app.innerHTML=`<section id="poster">${poster(c,bars)}<h1>떡상 용사</h1><p>공격력이 실시간으로 떡상하고 떡락하는 RPG</p></section>
+ app.innerHTML=`<section id="poster">${poster(c)}<h1>떡상 용사</h1><p>공격력이 실시간으로 떡상하고 떡락하는 RPG</p></section>
  <div class="wrap">${notice?`<p class="news" style="margin-top:14px;min-height:0">${notice}</p>`:''}
  <div class="pickc" role="group" aria-label="직업 고르기">${E.CLASSES.map((k,i)=>`<button data-a="cls" data-i="${i}" aria-pressed="${i===c}" ${meta.bank<k.cost?'disabled':''}>${mini(i)}<span class="han">${k.n}</span><small>${meta.bank<k.cost?fmt(k.cost)+'골드':'체력 '+k.hp}</small></button>`).join('')}</div>
  <section class="sheet"><div><h2>${K.n}</h2><p class="kit">${K.sk.map((s,i)=>`<span>${s} <small>${E.EFF[i]}</small></span>`).join('')}</p><div class="stats">${statBars(K.st)}</div></div><div class="abil"><p><b>특성</b> ${K.p}</p><p><b>기술: ${K.a}</b> ${K.ad} (${K.cd}턴마다)</p><p class="dim">민첩은 회피, 마력은 흡수, 힘은 방어, 운은 폭락 위험을 줄여 줍니다.</p></div></section>
@@ -35,15 +34,14 @@ const topbar=()=>`<div class="top"><h2>${run.floor+1}층</h2><span><span class="
 const tierName=['안전 자산','고위험 고수익','극과극'];
 
 // 소문 카드
-const speakerPic=sp=>`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="${sp.f}"/><path d="M6 44Q8 30 22 30T38 44Z" fill="#2a0713" opacity=".45"/><circle cx="22" cy="19" r="11" fill="#ffd9b0"/><path d="M11 18Q10 6 22 6T33 18Q28 12 22 12T11 18Z" fill="#3a1a20"/><circle cx="18" cy="20" r="1.8" fill="#2a0d16"/><circle cx="26" cy="20" r="1.8" fill="#2a0d16"/></svg>`;
 function story(R,where){const sp=E.T.speakers[R.sp],kn=run.relics.includes('note');
- return `<div class="say2">${speakerPic(sp)}<div><p class="who"><b>${josa(sp.n,'이','가')} 말하길</b> <span>적중률 ${R.base}%${kn?`, 이번 이야기는 ${R.real}%`:''}</span></p><p>“${R.lead||''} ${gl((R.c?R.c+'. ':'')+R.e)}”</p>${R.ask?`<p class="ask">${E.T.speakers[R.ask.sp].n} (적중률 ${R.ask.base}%): “${R.ask.t}”</p>`:`<button class="askb" data-a="ask" data-w="${where}" ${run.gold<E.askCost(run)?'disabled':''}>다른 사람에게도 묻기 ${E.askCost(run)}골드</button>`}</div></div>`}
+ return `<div class="say2">${speakerPic(R.sp)}<div><p class="who"><b>${josa(sp.n,'이','가')} 말하길</b> <span>적중률 ${R.base}%${kn?`, 이번 이야기는 ${R.real}%`:''}</span></p><p>“${R.lead||''} ${gl((R.c?R.c+'. ':'')+R.e)}”</p>${R.ask?`<p class="ask">${E.T.speakers[R.ask.sp].n} (적중률 ${R.ask.base}%): “${R.ask.t}”</p>`:`<button class="askb" data-a="ask" data-w="${where}" ${run.gold<E.askCost(run)?'disabled':''}>다른 사람에게도 묻기 ${E.askCost(run)}골드</button>`}</div></div>`}
 const short=R=>R.sum||(R.c||R.e.split('. ')[0]);
 const verdict=(R,who,p)=>{const n=E.T.speakers[R.sp].n,mv=p===undefined?'':` ${who} 값 <b class="${p>=0?'vu':'vd'}">${Math.abs(Math.round(p*100))}% ${p>=0?'상승':'하락'}</b>.`;return R.ok?`<b>맞았다!</b> ${n}의 말대로 ${short(R)}.${mv}`:`<b>헛소문!</b> ${n}의 말과 달리 “${short(R)}”는 사실이 아니었다.${mv}`};
 
 // 능력치 주식 투자: 시작 전 화면과 거래소에서 같이 쓴다
 const abShop=()=>`<div class="abs">${[0,1,2].map(i=>{const n=run.ab[i],c=E.abCost(run,i),full=n>=E.MAXSH;return`<article><div class="row" style="justify-content:space-between;gap:4px 10px"><span class="han">${SK(i)}</span><b>${['때리는 힘','막는 힘','때리고 회복'][i]}</b></div><div class="pips" aria-label="${n}주 보유">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div><p>지금 ${n}주, 위력 <b>${1+.5*(n-1)}배</b>${full?'':`. <br>1주 더 사면 <b class="u1">${1+.5*n}배</b>`}</p><div class="bt"><button class="buy" id="ab${i}" data-a="abbuy" data-i="${i}" ${full||run.gold<c?'disabled':''}>${full?'최대':`${c}골드에 사기`}</button><button class="sel" id="au${i}" data-a="abundo" data-i="${i}" ${run.now[i]?'':'disabled'}>무르기</button></div></article>`}).join('')}</div>`;
-function prep(){const K=E.CLASSES[run.cls],e=E.ENEMIES[0];app.innerHTML=`<div class="wrap">${topbar()}<div class="pg"><div class="prep"><svg viewBox="-98 -196 200 208" aria-hidden="true">${hero(run.cls,.7+.22*run.ab[0])}</svg><div><h1>개장 전 투자</h1><p>가진 골드로 능력치 주식을 사 두세요. 산 주식은 <b>팔아서 공격해도 다시 돌아오고</b>, 이번 판이 끝날 때까지 남습니다.</p></div></div>${abShop()}
+function prep(){const K=E.CLASSES[run.cls],e=E.ENEMIES[0];app.innerHTML=`<div class="wrap">${topbar()}<div class="pg"><div class="prep"><svg viewBox="-94 -230 240 242" aria-hidden="true">${hero(run.cls,.7+.22*run.ab[0])}</svg><div><h1>개장 전 투자</h1><p>가진 골드로 능력치 주식을 사 두세요. 산 주식은 <b>팔아서 공격해도 다시 돌아오고</b>, 이번 판이 끝날 때까지 남습니다.</p></div></div>${abShop()}
  <div class="row go"><button class="main" data-a="enter">1층으로 들어가기</button><p>남은 골드는 전투 중 물타기와 회복약에 쓸 수 있어요.</p></div></div></div>`}
 
 // 전투
@@ -62,11 +60,7 @@ function battle(){
  if(run.b.coin&&run.b.turn===0)setTimeout(()=>pop(run.b.coin>0?'동전 앞면! 2.2배':'동전 뒷면… 0.6배',50,'stamp'+(run.b.coin>0?'':' blue')),250);
 }
 const chips=()=>run.relics.length?`<p class="chips">${run.relics.map(k=>`<span class="t${E.AUGS[k][2]}"><b>${E.AUGS[k][0]}</b> ${E.AUGS[k][1]}</span>`).join('')}</p>`:'';
-function dress(){const s=run.b.st[0],k=s.halt?.8:Math.max(.5,Math.min(2.3,s.p/100)),h=$('#hero');
- if(!h.firstChild){shown=k;shownP=!!s.halt}
- const from=shown;h.innerHTML=hero(run.cls,s.halt?k:from,!!s.halt);
- if(k!==shown&&!s.halt){const n=h.querySelector('.blade');n.getBoundingClientRect();n.style.transform=`scale(${k})`;setTimeout(()=>{if(run?.b&&$('#hero')&&shown===k&&!shownP&&!busy)$('#hero').innerHTML=hero(run.cls,k,false)},430)}
- shown=k;shownP=!!s.halt}
+function dress(){const s=run.b.st[0],k=s.halt?.8:Math.max(.5,Math.min(2.3,s.p/100)),h=$('#hero'),n=weaponSize(k,!!s.halt),was=weaponSize(shown,shownP);h.innerHTML=hero(run.cls,k,!!s.halt,h.firstChild&&n!==was?'swell':'');shown=k;shownP=!!s.halt}
 function foeHud(){const b=run.b,f=b.foes[cur],w=Math.max(0,f.hp/f.max*100)+'%';$('#et').textContent=`${E.foe(f).n} ${Math.max(0,f.hp)}/${f.max}`;$('#eb').style.width=$('#eg').style.width=w;
  const n=[0,2,1].indexOf(cur)+1;$('#wv').innerHTML=`<b>${n}/3</b><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 4L10 4 30 25 26 29 6 9Z" fill="#eef4f8"/><path d="M34 4L30 4 10 25 14 29 34 9Z" fill="#c3ced8"/><path d="M21 31L32 20M19 31L8 20" stroke="#ffc63a" stroke-width="4" stroke-linecap="round"/><path d="M28 28L35 35M12 28L5 35" stroke="#a8693a" stroke-width="5" stroke-linecap="round"/></svg>`;$('#wv').setAttribute('aria-label',`몬스터 3마리 중 ${n}번째`)}
 function hud(){const b=run.b,w=(a,b)=>Math.max(0,a/b*100)+'%';
@@ -256,7 +250,7 @@ function camp(){const n=E.ENEMIES[run.floor+1],c=E.potionCost(run);
  if(reveal){reveal=false;run.mercs.forEach((m,i)=>{const t=FX.at('#m'+i);if(t.top<innerHeight)FX.arrows(t.x,t.y,t.w*.7,m.last>=0,6+Math.min(16,Math.abs(m.last)*24)|0)});const g=run.mercs.reduce((a,m)=>a+m.own*(m.p-m.p/(1+m.last)),0);if(Math.abs(g)>=1)toast(`${g>0?'평가 이익 +':'평가 손실 '}${fmt(g)}골드`,g>0);beep(g<0?220:880,.2,'triangle',.07,0,g<0?110:1320)}}
 function toast(t,good){const b=document.createElement('div');b.className='toast '+(good?'u':'d');b.textContent=t;document.body.append(b);if(good)FX.rain(40);setTimeout(()=>b.remove(),1700)}
 function end(){const d=run.phase==='dead',cl=run.phase==='clear',un=E.CLASSES.filter(k=>k.cost&&meta.bank>=k.cost&&meta.bank-run.payout<k.cost).map(k=>k.n).join(', ');
- app.innerHTML=`<div class="wrap"><div class="pg end"><svg viewBox="-125 -205 275 225" aria-hidden="true">${d?`<g transform="translate(100 -30) rotate(-86)">${hero(run.cls,.7,true)}</g>`:hero(run.cls,1.5)}</svg><h1>${d?'깡통 찼습니다':cl?'시장을 정복했다!':'익절은 항상 옳다'}</h1><p>${d?`${run.floor+1}층 ${E.ENEMIES[run.floor].n}무리에게 쓰러져 ${run.relics.includes('dbl')?'한 푼도 못 건졌습니다':'자산의 10%만 건졌습니다'}.`:`${run.floor+1}층까지 이기고 정산했습니다.`}</p><div class="han big"><span id="pay">0</span>골드</div>
+ app.innerHTML=`<div class="wrap"><div class="pg end"><svg viewBox="-125 -230 275 250" aria-hidden="true">${d?`<g transform="translate(100 -62) rotate(-90)">${hero(run.cls,.7,true)}</g>`:hero(run.cls,1.5)}</svg><h1>${d?'깡통 찼습니다':cl?'시장을 정복했다!':'익절은 항상 옳다'}</h1><p>${d?`${run.floor+1}층 ${E.ENEMIES[run.floor].n} 무리에게 쓰러져 ${run.relics.includes('dbl')?'한 푼도 못 건졌습니다':'자산의 10%만 건졌습니다'}.`:`${run.floor+1}층까지 이기고 정산했습니다.`}</p><div class="han big"><span id="pay">0</span>골드</div>
  <p>${run.record?'<b>최고 기록!</b> ':''}최대 한 방 ${run.stats.best}, 떡상 매도 ${run.stats.crit}번, 손절로 올린 능력치 ${run.stats.learn||0}, 폭락 ${run.stats.crash}번, 총 ${run.stats.turns}턴. 누적 정산금 ${fmt(meta.bank)}골드.</p>${un?`<p class="han" style="font-size:26px">새 직업 해금: ${un}</p>`:''}${run.opened?`<p class="han" style="font-size:26px">새 난이도 해금: ${run.opened}</p>`:''}<div class="row" style="justify-content:center"><button class="main" data-a="start">다시 도전</button><button data-a="home">직업 고르기</button></div></div></div>`;
  count('#pay',run.payout,900);if(!d)FX.rain(cl?240:90)}
 function view(top=true){Tut.close();if(!run)title();else if(run.phase==='prep')prep();else if(run.phase==='battle')battle();else if(run.phase==='relic')relic();else if(run.phase==='camp')camp();else end();if(top)scrollTo(0,0);if(run?.phase==='prep'&&!meta.tut?.p)setTimeout(()=>Tut.go('p'),300);if(run?.phase==='relic'&&!meta.tut?.r)setTimeout(()=>Tut.go('r'),500);if(run?.phase==='camp'&&!meta.tut?.c)setTimeout(()=>Tut.go('c'),300)}
