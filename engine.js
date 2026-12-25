@@ -113,8 +113,9 @@ const Engine = (() => {
 
   // ---- 종목 ----
   const candle = (o, c, v) => ({ o, c, hi: Math.max(o, c) * (1 + rnd(v * .5)), lo: Math.min(o, c) * (1 - rnd(v * .5)) });
-  // 처음 들고 시작하는 주식 수 = 투자해 둔 능력치 주식(판 내내 유지) + 물타기한 주식(그 층 동안 유지)
-  const shares = (r, i, w = 0) => Math.min(MAXSH, r.ab[i] + (has(r, 'margin') ? 2 : 0) + w);
+  // 층을 시작할 때 들고 있는 주식 수. 팔 때마다 1주 줄고(마지막 1주는 남는다) 물타기하면 1주 는다
+  const shares = (r, i) => Math.min(MAXSH, r.ab[i] + (has(r, 'margin') ? 2 : 0));
+  const drop = s => { const n = s.sh; s.sh = Math.max(1, n - 1); return n - s.sh; };
   const abCost = (r, i) => 24 + (r.ab[i] - 1) * 22 + r.floor * 4;
   function invest(r, i, d) {
     if (r.phase !== 'prep' && r.phase !== 'camp') return false;
@@ -126,10 +127,10 @@ const Engine = (() => {
   function newStock(r, i) {
     const p = ipoAt(r), h = []; let c = p;
     for (let k = 0; k < 9; k++) { const o = clamp(c / (1 + gauss() * .06), 60, 150); h.unshift(candle(o, c, .06)); c = o; }
-    return { p, avg: 100, sh: shares(r, i), w: 0, trend: 0, h, held: 0, up: 0, halt: 0, i };
+    return { p, avg: 100, sh: shares(r, i), trend: 0, h, held: 0, up: 0, halt: 0, i };
   }
   function relist(r, s) {
-    s.p = ipoAt(r); s.avg = 100; s.sh = shares(r, s.i, s.w); s.trend = 0; s.held = 0; s.up = 0; s.halt = 0;
+    s.p = ipoAt(r); s.avg = 100; s.trend = 0; s.held = 0; s.up = 0; s.halt = 0;
     s.h.push({ o: s.p, c: s.p, hi: s.p, lo: s.p, ipo: 1 });
   }
   function setPrice(s, p) { const o = s.p; s.p = Math.max(5, Math.round(p)); s.h.push(candle(o, s.p, .04)); if (s.h.length > 40) s.h.shift(); return s.p / o - 1; }
@@ -153,7 +154,7 @@ const Engine = (() => {
     return r;
   }
   function startBattle(r) {
-    const e = ENEMIES[r.floor], m = L(r).m * (1.15 + .23 * r.floor), am = .95 + .065 * r.floor; // 투자한 주식만큼 깊은 층일수록 단단하다
+    const e = ENEMIES[r.floor], m = L(r).m * (1 + .155 * r.floor), am = .95 + .065 * r.floor; // 투자한 주식만큼 깊은 층일수록 단단하다
     const pool = MINIONS.map((_, i) => i).filter(i => MINIONS[i].from <= r.floor).sort(() => rnd() - .5);
     const mk = (k, hp, atk, every, cd) => ({ k, hp: Math.round(hp * m), max: Math.round(hp * m), atk: atk * am, every, cd, grow: 1 });
     const sub = (i, cd) => { const x = MINIONS[i]; return mk(8 + i, e.hp * HPS * x.hp, e.atk * ATS * x.atk, x.every, Math.max(cd, i === 5 ? 5 : 1)); };
@@ -211,7 +212,7 @@ const Engine = (() => {
     return Math.max(0, Math.min(d, LEARN - (r.b.learn || 0), 20 - r.st[k]));
   }
   const split = (i, v) => ({ dmg: i === 0 ? v : i === 2 ? Math.round(v * .5) : 0, block: i === 1 ? v : 0, heal: i === 2 ? Math.round(v * .4) : 0 });
-  const waterCost = (r, s) => Math.max(1, Math.round(s.p * .2 * (has(r, 'bucket') ? .5 : 1)));
+  const waterCost = (r, s) => Math.max(1, Math.round(s.p * .13 * (has(r, 'bucket') ? .5 : 1)));
   function can(r, a, i) {
     const s = r.b.st[i], id = C(r).id;
     if (a === 'hold') return true;
@@ -243,7 +244,7 @@ const Engine = (() => {
   function die(r, ev) { r.hp = 0; r.phase = 'dead'; r.payout = has(r, 'dbl') ? 0 : Math.round(assets(r) * .1); ev.push({ t: 'dead' }); return ev; }
   function mend(r, i, d, ev) { const f = r.b.foes[i]; d = Math.min(f.max - f.hp, Math.round(d)); if (f.hp > 0 && d > 0) { f.hp += d; ev.push({ t: 'eheal', d, f: i }); } }
   function delist(r, s, ev) {
-    s.halt = 2; s.w = 0; s.sh = shares(r, s.i); ev.push({ t: 'delist', i: s.i }); if (has(r, 'ghost')) hurt(r, 70, ev, '상폐 복권');
+    s.halt = 2; drop(s); ev.push({ t: 'delist', i: s.i }); if (has(r, 'ghost')) hurt(r, 70, ev, '상폐 복권');
   }
   function skill(r, i) {
     const b = r.b, s = b.st[i], c = C(r), ev = [{ t: 'skill', id: c.id, i }];
@@ -283,12 +284,13 @@ const Engine = (() => {
       const up = lesson(r, i, q); if (up) { const k = statOf(r, i); r.st[k] += up; b.learn = (b.learn || 0) + up; r.stats.learn = (r.stats.learn || 0) + up; ev.push({ t: 'learn', k, d: up }); }
       const gain = Math.max(0, Math.round((q.short ? s.avg - s.p : s.p - s.avg) * .1 * s.sh)) + (has(r, 'div') ? 6 : 0);
       if (gain) { r.gold += gain; ev.push({ t: 'gold', d: gain }); }
+      if (drop(s)) ev.push({ t: 'drop', i, n: s.sh });
       relist(r, s);
       if (dead(r)) return win(r, ev);
       if (ouch && self(r, ouch, ev, '대가')) return die(r, ev);
     } else if (a === 'water') {
       const s = b.st[i], w = waterCost(r, s);
-      r.gold -= w; s.avg = (s.avg * s.sh + s.p) / (s.sh + 1); s.sh++; s.w++; ev.push({ t: 'water', i, c: w });
+      r.gold -= w; s.avg = (s.avg * s.sh + s.p) / (s.sh + 1); s.sh++; ev.push({ t: 'water', i, c: w });
     } else { if (has(r, 'hold')) b.block += 5; if (c.id === 'priest') heal(r, 2, ev); }
 
     let fired = null, slam = false;
@@ -355,7 +357,7 @@ const Engine = (() => {
   // 몬스터가 한 마리이던 때 저장된 판은 그 층 전투를 새로 시작한다
   const fix = r => {
     if (!r.st) r.st = [...C(r).st];
-    if (!r.ab) { r.ab = [1, 1, 1]; r.now = [0, 0, 0]; if (r.b) r.b.st.forEach(s => { s.w = Math.max(0, s.sh - 1); }); }
+    if (!r.ab) { r.ab = [1, 1, 1]; r.now = [0, 0, 0]; }
     if (r.phase === 'battle' && !r.b.foes) startBattle(r); if (r.phase === 'battle') r.b.tg = now(r); if (r.floor === 0 && r.phase !== 'battle' && r.days === DAYS) r.mercs.forEach(m => { m.old = null; }); return r; };
   const assets = r => r.gold + r.mercs.reduce((a, m) => a + m.own * m.p, 0);
   const total = r => Math.round(assets(r) * MULT[r.floor] * L(r).pay * (has(r, 'dbl') ? 2 : 1));

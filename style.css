@@ -202,3 +202,5 @@ summary:focus-visible{outline:3px solid var(--dn);outline-offset:2px;border-radi
 @media(max-width:959px) and (orientation:landscape) and (max-height:520px){.inb{--s:calc(100dvh - 180px)}.inb .fit{transform:scale(.72)}.inb .tabs button>svg,.inb .info span:last-child{display:none}.inb .acts .han{font-size:16px}}
 .px{image-rendering:pixelated}.swell{animation:sw .35s steps(4)}@keyframes sw{30%{filter:brightness(2.2)}}
 @media(max-width:620px){.go .main{font-size:18px;padding:12px 10px;white-space:nowrap}.go button:not(.main){padding:8px 11px}}
+.shr{font-size:.95em}
+@media(max-width:400px){.inb .av,.inb .info>span:last-child{display:none}}@media(max-width:380px){.inb .yn{display:none}}

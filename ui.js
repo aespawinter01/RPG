@@ -41,7 +41,7 @@ const verdict=(R,who,p)=>{const n=E.T.speakers[R.sp].n,mv=p===undefined?'':` ${w
 
 // 능력치 주식 투자: 시작 전 화면과 거래소에서 같이 쓴다
 const abShop=()=>`<div class="abs">${[0,1,2].map(i=>{const n=run.ab[i],c=E.abCost(run,i),full=n>=E.MAXSH;return`<article><div class="row" style="justify-content:space-between;gap:4px 10px"><span class="han">${SK(i)}</span><b>${['때리는 힘','막는 힘','때리고 회복'][i]}</b></div><div class="pips" aria-label="${n}주 보유">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div><p>지금 ${n}주, 위력 <b>${1+.5*(n-1)}배</b>${full?'':`. <br>1주 더 사면 <b class="u1">${1+.5*n}배</b>`}</p><div class="bt"><button class="buy" id="ab${i}" data-a="abbuy" data-i="${i}" ${full||run.gold<c?'disabled':''}>${full?'최대':`${c}골드에 사기`}</button><button class="sel" id="au${i}" data-a="abundo" data-i="${i}" ${run.now[i]?'':'disabled'}>무르기</button></div></article>`}).join('')}</div>`;
-function prep(){const K=E.CLASSES[run.cls],e=E.ENEMIES[0];app.innerHTML=`<div class="wrap">${topbar()}<div class="pg"><div class="prep"><svg viewBox="-94 -230 240 242" aria-hidden="true">${hero(run.cls,.7+.22*run.ab[0])}</svg><div><h1>개장 전 투자</h1><p>가진 골드로 능력치 주식을 사 두세요. 산 주식은 <b>팔아서 공격해도 다시 돌아오고</b>, 이번 판이 끝날 때까지 남습니다.</p></div></div>${abShop()}
+function prep(){const K=E.CLASSES[run.cls],e=E.ENEMIES[0];app.innerHTML=`<div class="wrap">${topbar()}<div class="pg"><div class="prep"><svg viewBox="-94 -230 240 242" aria-hidden="true">${hero(run.cls,.7+.22*run.ab[0])}</svg><div><h1>개장 전 투자</h1><p>가진 골드로 능력치 주식을 사 두세요. <b>층을 시작할 때마다 이만큼 들고 시작해요.</b> 전투에서 팔 때마다 1주씩 줄고, 물타기를 하면 다시 늘어납니다.</p></div></div>${abShop()}
  <div class="row go"><button class="main" data-a="enter">1층으로 들어가기</button><p>남은 골드는 전투 중 물타기와 회복약에 쓸 수 있어요.</p></div></div></div>`}
 
 // 전투
@@ -76,12 +76,12 @@ function news(){const b=run.b,e=E.mkt(run),r=b.rumor,sl=e.slam&&b.slam<=2?`<p cl
 function paint(){
  const b=run.b,K=E.CLASSES[run.cls];hud();dress();news();
  b.st.forEach((s,i)=>{const t=$('#t'+i),l=s.h[s.h.length-1],ch=l.c/l.o-1,k=E.risk(run,s),q=s.halt?null:E.quote(run,s);t.setAttribute('aria-pressed',i===sel);t.classList.toggle('hotb',!!q?.crit);t.classList.toggle('dead',!!s.halt);
-  t.innerHTML=s.halt?`<span class="han">${SK(i)}</span>상장폐지<br>${s.halt}턴 뒤 재상장`:`<span class="han">${SK(i)} <em class="${ch>=0?'u':'d'}">${s.p}</em></span><em class="${ch>=0?'u':'d'}">${pc(ch)}</em>${s.up>=2?` <b>${s.up}연상</b>`:''}<br>${q.crit?'<b>떡상 구간</b>':`위험 ${k}%`}${spark(s,ch>=0,i===sel)}`});
+  t.innerHTML=s.halt?`<span class="han">${SK(i)}</span>상장폐지<br>${s.halt}턴 뒤 재상장`:`<span class="han">${SK(i)} <em class="${ch>=0?'u':'d'}">${s.p}</em></span><em class="${ch>=0?'u':'d'}">${pc(ch)}</em> <b class="shr">${s.sh}주</b>${s.up>=2?` <b class="yn">${s.up}연상</b>`:''}<br>${q.crit?'<b>떡상 구간</b>':`위험 ${k}%`}${spark(s,ch>=0,i===sel)}`});
  const s=b.st[sel],q=s.halt?null:E.quote(run,s),k=E.risk(run,s);
- $('#info').innerHTML=s.halt?`<span>거래정지. ${s.halt}턴 뒤 새로 상장합니다.</span>`:`<span>폭락 위험 <b class="${k>=15?'u1':''}">${k}%</b>${E.greed(run)?` <em class="grd">욕심 +${E.greed(run)}%p</em>`:''}</span><span>${s.sh}주, 평균 매수가 ${Math.round(s.avg)}</span><span>${E.EFF[sel]} 종목</span>`;
+ $('#info').innerHTML=s.halt?`<span>거래정지. ${s.halt}턴 뒤 새로 상장합니다.</span>`:`<span>폭락 위험 <b class="${k>=15?'u1':''}">${k}%</b>${E.greed(run)?` <em class="grd">욕심 +${E.greed(run)}%p</em>`:''}</span><span><b>${s.sh}주</b> 위력 ${1+.5*(s.sh-1)}배<span class="av">, 평균 ${Math.round(s.avg)}</span></span><span>${E.EFF[sel]} 종목</span>`;
  const what=q?sel===0?`${q.v} 피해`:sel===1?`방어도 +${q.v}`:`${q.dmg} 피해, ${q.heal} 회복`:'거래정지';
- const ls=q?E.lesson(run,sel,q):0;$('#sell').innerHTML=`<span class="han">${q?.crit?'떡상 매도':q?.loss?'손절 매도':'매도'}</span>${what}${ls?`<br>${E.STAT[E.statOf(run,sel)]} +${ls}`:''}`;$('#sell').className=q?.crit?'hot':'';
- $('#hold').innerHTML=`<span class="han">보유</span>${E.greedOf(run,(b.greed||0)+1)>E.greed(run)?`위험 +${E.greedOf(run,1)}%p`:E.greed(run)?'욕심 한계!':'안 팔고 대기'}`;$('#hold').classList.toggle('hotgreed',E.greed(run)>=E.greedOf(run,3));$('#water').innerHTML=`<span class="han">물타기</span>${s.sh>=E.MAXSH?'최대 보유':`1주 더 ${E.waterCost(run,s)}골드`}`;
+ const ls=q?E.lesson(run,sel,q):0;$('#sell').innerHTML=`<span class="han">${q?.crit?'떡상 매도':q?.loss?'손절 매도':'매도'}</span>${what}${s.sh>1&&q?', -1주':''}${ls?`<br>${E.STAT[E.statOf(run,sel)]} +${ls}`:''}`;$('#sell').className=q?.crit?'hot':'';
+ $('#hold').innerHTML=`<span class="han">보유</span>${E.greedOf(run,(b.greed||0)+1)>E.greed(run)?`위험 +${E.greedOf(run,1)}%p`:E.greed(run)?'욕심 한계!':'안 팔고 대기'}`;$('#hold').classList.toggle('hotgreed',E.greed(run)>=E.greedOf(run,3));$('#water').innerHTML=`<span class="han">물타기</span>${s.sh>=E.MAXSH?'최대 보유':`+1주 ${E.waterCost(run,s)}골드`}`;
  $('#skill').innerHTML=`<span class="han">${K.a}</span>${b.skill>0?b.skill+'턴 뒤':'턴 소모 없음'}`;$('#skill').classList.toggle('ready',E.can(run,'skill',sel));
  for(const a of['sell','hold','water','skill'])$('#'+a).disabled=!E.can(run,a,sel);
  $('#desk').classList.toggle('glow',!!q?.crit);chart(1);
@@ -141,10 +141,11 @@ async function doAct(k){
   if(of('again').length){await wait(170);const a=hits('again')[0],q=a?a.f:tg;await strike(.2,0,q);popAt(q,'한 번 더! -'+hits('again').reduce((z,x)=>z+x.d,0),'',-16,24);hudHit();kills(ev.filter(x=>x.f===tg))}
   if(s.block){FX.ring(h.x,h.y,'#8fc0ff',90,14);FX.burst(h.x,h.y,{n:18,c:['#a9ccff','#fff','#3b7cf0'],v:220,g:0});pop('방어 +'+s.block,30);beep(520,.2,'triangle',.07,0,780)}
   if(s.heal){FX.burst(h.x,h.y+30,{n:18,c:['#7fe07a','#d6ffd0'],v:120,g:-260,k:'star'});pop('체력 +'+s.heal,28,'green',70)}
+  const dr=of('drop')[0];if(dr)setTimeout(()=>{const t=FX.at('#t'+s.i);FX.burst(t.x,t.y,{n:8,k:'paper',c:['#fff6ea','#ffcf8a'],v:170});pop(`${SK(s.i)} ${dr.n}주 남음`,24,'',76,20)},calm?0:300);
   if(gcoin){const g=FX.at('#gold');FX.coins(m.x,m.y,g.x,g.y,Math.min(18,4+gcoin.d/2|0));setTimeout(()=>{count('#gold',run.gold);tune([1200,1600],.05,'triangle')},calm?0:480)}
   await wait(s.crit?520:340);if(ev.find(x=>x.t==='kill'&&x.seen))await waves(ev);
  }
- if(of('water')[0]){pop('1주 추가!',30);beep(330,.1,'sine');const t=FX.at('#t'+sel);FX.burst(t.x,t.y,{n:14,c:['#6fb0ff','#fff'],v:180});await wait(180)}
+ if(of('water')[0]){pop(`${run.b.st[sel].sh}주! 위력 ${1+.5*(run.b.st[sel].sh-1)}배`,30,'crit',50,30);beep(330,.1,'sine');const t=FX.at('#t'+sel);FX.burst(t.x,t.y,{n:14,c:['#6fb0ff','#fff'],v:180});await wait(180)}
  const sk=of('skill')[0];
  if(sk){const h=FX.at('#hero'),m=FX.at('#fb'+tg);pop(E.CLASSES[run.cls].a+'!',50,'stamp skill');FX.ring(h.x,h.y,'#c58aff',130,16);tune([392,523,784],.05);
   if(sk.id==='mage'){await wait(200);await FX.shot(m.x-260,m.y-420,m.x,m.y,'rock',380,0);thud(.5,.4);FX.burst(m.x,m.y,{n:60,v:520,size:11,c:['#ff5a2a','#ffb53c','#5a2a1c']});FX.flash('#ff8a1c',.5,.35);shake(16);for(const x of hits('운석')){const z=FX.at('#fb'+x.f);FX.burst(z.x,z.y,{n:20,c:['#ff5a2a','#ffb53c']});anim('#fb'+x.f,'hit');popAt(x.f,'-'+x.d,'crit',0,40)}hudHit();kills(ev);await waves(ev)}
@@ -203,7 +204,7 @@ const Tut={on:null,i:0,box:null,
    {q:'#cv',h:'차트 읽기',t:'<b>빨간 막대는 오른 것, 파란 막대는 내린 것</b>이에요. 점선은 내가 산 평균 가격이고, 맨 위 노란 구간이 <b>떡상 구간</b>입니다. 여기서 팔면 훨씬 세게 때려요.'},
    {q:'#info',h:'폭락 위험',t:'이번 턴에 값이 확 떨어질 <b>실제 확률</b>이에요. 비싸질수록 커지니까 욕심을 언제 멈출지가 핵심입니다. 25 밑으로 떨어지면 <b>상장폐지</b>(거래 중단)로 2턴 동안 못 써요.'},
    {q:'#news',h:'소문 추리',t:'거리에서 들은 이야기예요. <b>제목을 누르면</b> 전체가 펼쳐집니다. 읽고 <b>값이 오를지 내릴지 스스로 추리</b>해 보세요. 가끔은 헛소문이라 반대로 움직이기도 합니다. 골드를 내면 다른 사람에게도 물어볼 수 있어요.'},
-   {q:'#water',h:'물타기 버튼',t:'골드를 내고 주식을 1주 더 사요. 1주마다 위력이 커지고, <b>팔아도 이번 층이 끝날 때까지 남아 있어요</b>. 값이 쌀 때 사면 싸게 살 수 있습니다.'},
+   {q:'#water',h:'물타기 버튼',t:'골드를 내고 주식을 1주 더 사요. <b>주식이 많을수록 세게 때리고, 팔 때마다 1주씩 줄어요.</b> 줄어든 주식은 물타기로 다시 채우세요. 값이 쌀 때 사면 쌉니다.'},
    {q:'#skill',h:`기술 버튼: ${K.a}`,t:`${K.n}만의 기술이에요. ${gl(K.ad)}. 턴을 쓰지 않고, 쓰고 나면 ${K.cd}턴 기다려야 합니다.`},
    {q:'#hold',do:'hold',h:'직접 해봐요: 보유',t:`보유는 팔지 않고 한 턴 기다리는 버튼이에요. 연속으로 누르면 <b>욕심</b>이 쌓여 폭락 위험이 커지고, 팔면 사라집니다. <b>보유를 눌러</b> ${josa(w,'이','가')} 오르기를 기다려 봅시다.`},
    {q:'#sell',do:'sell',h:'떡상 구간이에요!',t:'값이 충분히 올랐어요. 더 기다리면 폭락할 수도 있습니다. <b>매도를 눌러</b> 크게 때려 보세요!'},
@@ -244,7 +245,7 @@ function camp(){const n=E.ENEMIES[run.floor+1],c=E.potionCost(run);
  <div class="row"><button class="main" data-a="day" ${run.days?'':'disabled'}>${run.days?`하루 보내기 (${run.days}번 남음)`:'오늘 장은 끝났습니다'}</button><p>하루가 지나면 소문의 진실이 드러나고 주가가 움직입니다. 총자산 <b>${fmt(E.assets(run))}골드</b></p></div>
  <div class="merc">${run.mercs.map((m,i)=>{const M=E.MERCS[i],u=m.last>=0;return`<article id="m${i}" class="${reveal&&m.old?(u?'fu':'fd'):''}">${MERC[i]}<div><div class="row" style="justify-content:space-between;gap:0 10px"><span class="han" style="font-size:21px">${M.job} ${M.n}</span><span class="han px">${m.p}골드 <em class="${u?'u1':'d1'}">${m.old?pc(m.last):''}</em></span></div><p>${M.d}</p>${line(m)}</div>
  ${m.old?`<details class="full old" data-k="o${i}" ${opened.has('o'+i)?'open':''}><summary><b class="${m.old.ok?'ok':'no'}">${m.old.ok?'맞았다':'헛소문'}</b> ${m.old.head||short(m.old)}</summary><p>${verdict(m.old,M.n,m.last)}</p></details>`:''}<details class="full paper" data-k="n${i}" ${opened.has('n'+i)?'open':''}><summary><span class="han">${m.R.head||short(m.R)}</span><small>${E.T.speakers[m.R.sp].n}, 적중률 ${m.R.base}%</small></summary>${story(m.R,i)}</details><div class="full bt"><button class="buy" id="b${i}" data-a="buy" data-i="${i}" ${run.gold<m.p||m.own>=5?'disabled':''}>매수</button><b>${m.own}/5주</b><button class="sel" id="s${i}" data-a="unbuy" data-i="${i}" ${m.own?'':'disabled'}>매도</button></div></article>`}).join('')}</div>
- <div><h3>능력치 주식</h3><p style="margin-bottom:10px">팔아서 공격해도 다시 돌아오는 주식이에요. 단, 정산 금액에는 들어가지 않습니다.</p>${abShop()}</div>
+ <div><h3>능력치 주식</h3><p style="margin-bottom:10px">층을 시작할 때 들고 있을 주식이에요. 전투에서 줄어들어도 다음 층에서 다시 채워집니다. 정산 금액에는 들어가지 않아요.</p>${abShop()}</div>
  <div class="fork"><button class="out" data-a="cash"><span class="han">정산하고 귀환</span><b>${fmt(E.total(run))}골드 확정</b> (총자산 ${fmt(E.assets(run))}골드에 배율 적용)</button><button class="main" data-a="down"><span class="han">한 층만 더!</span>배율 ×${+(E.MULT[run.floor+1]*E.LEVELS[run.lv].pay).toFixed(2)}, 우두머리는 ${n.n}. ${n.d}. 죽으면 ${run.relics.includes('dbl')?'0골드':'10%만 남습니다'}.</button></div>${chips()}</div></div>`;
  if(reveal&&!run.mercs[0].old)reveal=false;
  if(reveal){reveal=false;run.mercs.forEach((m,i)=>{const t=FX.at('#m'+i);if(t.top<innerHeight)FX.arrows(t.x,t.y,t.w*.7,m.last>=0,6+Math.min(16,Math.abs(m.last)*24)|0)});const g=run.mercs.reduce((a,m)=>a+m.own*(m.p-m.p/(1+m.last)),0);if(Math.abs(g)>=1)toast(`${g>0?'평가 이익 +':'평가 손실 '}${fmt(g)}골드`,g>0);beep(g<0?220:880,.2,'triangle',.07,0,g<0?110:1320)}}
