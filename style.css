@@ -204,3 +204,7 @@ summary:focus-visible{outline:3px solid var(--dn);outline-offset:2px;border-radi
 @media(max-width:620px){.go .main{font-size:18px;padding:12px 10px;white-space:nowrap}.go button:not(.main){padding:8px 11px}}
 .shr{font-size:.95em}
 @media(max-width:400px){.inb .av,.inb .info>span:last-child{display:none}}@media(max-width:380px){.inb .yn{display:none}}
+/* 두꺼운 제목 글씨체는 작으면 획이 뭉개진다. 작은 글씨는 읽기 좋은 본문 글씨체 굵게로 쓴다 */
+.han,h1,h2,h3{font-synthesis:none}
+.paper .han,.tabs .han,.tabs .han em,.acts .han,.pickc .han,.merc .han,.merc .px em,.abs .han,.fork .han,.bub h3,dialog h3,.top h2{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;letter-spacing:-.01em}
+.paper .han{font-size:18px;line-height:1.35}.tabs .han{line-height:1.3}.acts .han{line-height:1.25}.pickc .han{line-height:1.3}
